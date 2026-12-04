@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KESTREL SURVEY — Star Cluster Expedition</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="expedition">
+    <!-- Main space viewport -->
+    <canvas id="space-canvas"></canvas>
+
+    <!-- Playing HUD -->
+    <div id="hud" class="hud hidden">
+      <!-- Top telemetry bar -->
+      <header class="top-bar">
+        <div class="brand-block">
+          <span class="vessel-tag">KESTREL-07</span>
+          <div class="readout">
+            <span class="readout-label">CLOCK</span>
+            <span id="top-sol" class="readout-value">SOL 01 · 06:00</span>
+          </div>
+          <div class="readout">
+            <span class="readout-label">SCORE</span>
+            <span id="top-score" class="readout-value accent-gold">0</span>
+          </div>
+          <div class="readout">
+            <span class="readout-label">ATLAS</span>
+            <span id="top-atlas" class="readout-value accent-cyan">0/7 WORLDS · ANOMALY</span>
+          </div>
+        </div>
+
+        <div class="gauge-block">
+          <div class="gauge">
+            <div class="gauge-head"><span>FUEL</span><span id="top-fuel-num">100 / 100</span></div>
+            <div class="gauge-track"><div id="top-fuel-fill" class="gauge-fill fuel-fill"></div></div>
+          </div>
+          <div class="gauge">
+            <div class="gauge-head"><span>HULL</span><span id="top-hull-num">100 / 100</span></div>
+            <div class="gauge-track"><div id="top-hull-fill" class="gauge-fill hull-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="cargo-block">
+          <div class="cargo-chip" title="Helium-3: fuel synthesis &amp; thruster upgrades">
+            <span class="cargo-dot dot-he3"></span><span class="cargo-name">He-3</span><span id="top-he3" class="cargo-val">0</span>
+          </div>
+          <div class="cargo-chip" title="Xenocrystals: scanner &amp; hull fabrication">
+            <span class="cargo-dot dot-xeno"></span><span class="cargo-name">Xeno</span><span id="top-xeno" class="cargo-val">0</span>
+          </div>
+          <div class="cargo-chip" title="Relic Fragments: deep-space tech &amp; high score">
+            <span class="cargo-dot dot-relic"></span><span class="cargo-name">Relics</span><span id="top-relic" class="cargo-val">0</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <button id="go-atlas" class="tool-btn" title="Star Atlas [M]">Map [M]</button>
+          <button id="go-fab" class="tool-btn" title="Ship Upgrades [U]">Upgrades [U]</button>
+          <button id="go-help" class="tool-btn" title="Controls Help [H]">Help [?]</button>
+          <button id="go-mute" class="tool-btn" title="Toggle Audio [V]">Audio: ON</button>
+          <button id="go-pause" class="tool-btn" title="Pause [P]">Pause [P]</button>
+        </div>
+      </header>
+
+      <!-- Left: discovery log -->
+      <aside class="side-panel log-panel">
+        <div class="panel-head"><span>DISCOVERY LOG</span><span id="top-seed" class="tag-muted">SEED</span></div>
+        <ul id="log-list" class="log-list"></ul>
+      </aside>
+
+      <!-- Bottom-left: nav target & ship actions -->
+      <section class="side-panel nav-panel">
+        <div class="panel-head"><span id="nav-title">NO NAV TARGET</span><span id="nav-range" class="tag-muted">CLICK ANY SITE</span></div>
+        <p id="nav-blurb" class="nav-blurb">Fly with WASD/Arrows or click a celestial body to engage autopilot.</p>
+        <div class="nav-meta"><span id="nav-state" class="status-tag">STANDBY</span><span id="nav-speed" class="tag-muted">0 u/s</span></div>
+        <div class="nav-actions">
+          <button id="act-scan" class="action-btn primary" disabled>Scan [E]</button>
+          <button id="act-dock" class="action-btn" disabled>Refuel/Repair [R]</button>
+          <button id="act-synth" class="action-btn">Synth Fuel [F]</button>
+          <button id="act-auto" class="action-btn" disabled>Autopilot</button>
+        </div>
+      </section>
+
+      <!-- Bottom-right: sector radar -->
+      <aside class="side-panel radar-panel">
+        <div class="panel-head"><span>SECTOR RADAR</span><span class="tag-muted">CLICK MAP [M]</span></div>
+        <canvas id="radar-canvas" width="188" height="188"></canvas>
+      </aside>
+
+      <!-- Transient status banner -->
+      <div id="alert-banner" class="alert-banner hidden"></div>
+    </div>
+
+    <!-- Title screen -->
+    <div id="view-title" class="view-overlay">
+      <div class="dialog title-dialog">
+        <div class="eyebrow">UNCHARTED CLUSTER EXPEDITION · SEED <span id="title-seed">KESTREL-07</span></div>
+        <h1>KESTREL SURVEY</h1>
+        <p class="lede">
+          Pilot the survey vessel <em>Kestrel</em> across an uncharted star cluster.
+          Manage thruster drift and fuel reserves, scan 7 worlds, survive anomalies, upgrade your hull, and resolve the deep-space vault.
+        </p>
+        <div class="title-grid">
+          <div class="fact-box">
+            <h3>MISSION OBJECTIVE</h3>
+            <p>Chart all <strong>7 Worlds</strong> and resolve the <strong>Astrolabe Vault</strong> anomaly to complete the Star Atlas.</p>
+          </div>
+          <div class="fact-box">
+            <h3>CORE CONTROLS</h3>
+            <p><strong>WASD / Arrows</strong> Thrust · <strong>Space</strong> Brake · <strong>E</strong> Scan · <strong>Click</strong> Autopilot · <strong>M</strong> Map · <strong>U</strong> Upgrades</p>
+          </div>
+        </div>
+        <div class="dialog-actions">
+          <button id="go-start" class="action-btn primary large">Launch Survey</button>
+          <button id="go-help-title" class="action-btn large">Controls &amp; Manual</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause screen -->
+    <div id="view-pause" class="view-overlay hidden">
+      <div class="dialog compact-dialog">
+        <div class="eyebrow">FLIGHT TELEMETRY SUSPENDED</div>
+        <h2>SURVEY PAUSED</h2>
+        <p class="lede">Systems holding steady on inertial drift.</p>
+        <div class="dialog-actions">
+          <button id="go-resume" class="action-btn primary large">Resume Flight [P]</button>
+          <button id="go-help-pause" class="action-btn large">Controls</button>
+          <button id="go-restart-pause" class="action-btn danger large">Restart Sector</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full star atlas modal -->
+    <div id="view-atlas" class="view-overlay hidden">
+      <div class="dialog atlas-dialog">
+        <div class="dialog-head">
+          <div>
+            <div class="eyebrow">CARTOGRAPHIC CLUSTER VIEW</div>
+            <h2>STAR ATLAS &amp; NAVIGATION</h2>
+          </div>
+          <button id="go-close-atlas" class="tool-btn">Close [M]</button>
+        </div>
+        <div class="atlas-body">
+          <canvas id="atlas-canvas" width="620" height="460"></canvas>
+          <div class="atlas-side">
+            <h3>CLUSTER SITES</h3>
+            <p class="muted-note">Click any site on the chart or list to set autopilot course.</p>
+            <ul id="atlas-list" class="site-list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fabrication bay modal -->
+    <div id="view-fab" class="view-overlay hidden">
+      <div class="dialog fab-dialog">
+        <div class="dialog-head">
+          <div>
+            <div class="eyebrow">ONBOARD FABRICATION BAY</div>
+            <h2>SHIP UPGRADES</h2>
+          </div>
+          <button id="go-close-fab" class="tool-btn">Close [U]</button>
+        </div>
+        <div id="fab-cargo" class="fab-cargo-bar"></div>
+        <div id="fab-grid" class="fab-grid"></div>
+      </div>
+    </div>
+
+    <!-- Encounter modal -->
+    <div id="view-event" class="view-overlay hidden">
+      <div class="dialog event-dialog">
+        <div id="event-kicker" class="eyebrow">PROXIMITY ANOMALY DETECTED</div>
+        <h2 id="event-title">ANOMALY</h2>
+        <p id="event-blurb" class="lede"></p>
+        <div id="event-choices" class="event-choices"></div>
+      </div>
+    </div>
+
+    <!-- Controls help modal -->
+    <div id="view-help" class="view-overlay hidden">
+      <div class="dialog help-dialog">
+        <div class="dialog-head">
+          <div>
+            <div class="eyebrow">PILOT OPERATIONS MANUAL</div>
+            <h2>CONTROLS &amp; SYSTEMS</h2>
+          </div>
+          <button id="go-close-help" class="tool-btn">Close [Esc]</button>
+        </div>
+        <div class="help-columns">
+          <div>
+            <h3>FLIGHT &amp; NAVIGATION</h3>
+            <table class="keys-table">
+              <tr><td><kbd>W</kbd> / <kbd>↑</kbd></td><td>Main forward thrust (burns fuel)</td></tr>
+              <tr><td><kbd>A</kbd> <kbd>D</kbd> / <kbd>←</kbd> <kbd>→</kbd></td><td>Rotate ship (RCS thrusters)</td></tr>
+              <tr><td><kbd>S</kbd> / <kbd>↓</kbd></td><td>Reverse retro thrust</td></tr>
+              <tr><td><kbd>Space</kbd></td><td>Active retro-brake dampener</td></tr>
+              <tr><td><kbd>Left Click</kbd></td><td>Select site &amp; engage Autopilot</td></tr>
+            </table>
+          </div>
+          <div>
+            <h3>SURVEY &amp; SYSTEMS</h3>
+            <table class="keys-table">
+              <tr><td><kbd>E</kbd></td><td>Scan planet / derelict / anomaly</td></tr>
+              <tr><td><kbd>R</kbd></td><td>Refuel &amp; patch hull at Relay Station</td></tr>
+              <tr><td><kbd>F</kbd></td><td>Synthesize +28 Fuel from 3 He-3</td></tr>
+              <tr><td><kbd>M</kbd></td><td>Toggle Star Atlas Map</td></tr>
+              <tr><td><kbd>U</kbd></td><td>Open Ship Upgrades Bay</td></tr>
+              <tr><td><kbd>P</kbd> / <kbd>V</kbd> / <kbd>H</kbd></td><td>Pause / Mute Audio / Controls Help</td></tr>
+            </table>
+          </div>
+        </div>
+        <p class="help-tip">
+          <strong>Tip:</strong> Coasting with engines off uses zero fuel! Watch the dashed cyan fuel-range ring on your radar, synthesize emergency fuel from Helium-3 with <kbd>F</kbd>, and upgrade your scanner before approaching the outer Astrolabe Vault.
+        </p>
+      </div>
+    </div>
+
+    <!-- Victory screen -->
+    <div id="view-win" class="view-overlay hidden">
+      <div class="dialog end-dialog win-frame">
+        <div class="eyebrow accent-cyan">EXPEDITION COMPLETE</div>
+        <h2>STAR ATLAS COMPLETED</h2>
+        <p id="win-blurb" class="lede"></p>
+        <div id="win-stats" class="end-stats"></div>
+        <div class="dialog-actions">
+          <button id="go-win-new" class="action-btn primary large">New Cluster Seed</button>
+          <button id="go-win-replay" class="action-btn large">Replay Same Seed</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loss screen -->
+    <div id="view-lost" class="view-overlay hidden">
+      <div class="dialog end-dialog lost-frame">
+        <div class="eyebrow accent-red">SIGNAL LOST</div>
+        <h2 id="lost-title">VESSEL LOST</h2>
+        <p id="lost-blurb" class="lede"></p>
+        <div id="lost-stats" class="end-stats"></div>
+        <div class="dialog-actions">
+          <button id="go-lost-replay" class="action-btn primary large">Retry Same Seed</button>
+          <button id="go-lost-new" class="action-btn large">New Cluster Seed</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Classic scripts in load order; works over file:// and any static server -->
+  <script defer src="src/tuning.js"></script>
+  <script defer src="src/rng.js"></script>
+  <script defer src="src/sound.js"></script>
+  <script defer src="src/cluster.js"></script>
+  <script defer src="src/vessel.js"></script>
+  <script defer src="src/encounters.js"></script>
+  <script defer src="src/survey.js"></script>
+  <script defer src="src/painter.js"></script>
+  <script defer src="src/panel.js"></script>
+  <script defer src="src/controls.js"></script>
+  <script defer src="src/shots.js"></script>
+  <script defer src="src/boot.js"></script>
+</body>
+</html>
